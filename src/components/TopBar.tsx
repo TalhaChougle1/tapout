@@ -1,14 +1,30 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import React from 'react'
-import { Search, Bell, Moon, Sun, Command } from 'lucide-react'
+import { Bell, Moon, Sun, Command } from 'lucide-react'
 import { useAppStore } from '@/store/appStore'
 import DateRangeFilter from './DateRangeFilter'
 import CommandPalette from './CommandPalette'
+import { format } from 'date-fns'
 
 interface TopBarProps {
   title: string
   subtitle?: string
   action?: React.ReactNode
+}
+
+/** Live IST clock — updates every second */
+function LiveClock() {
+  const [t, setT] = useState('')
+  useEffect(() => {
+    const tick = () => {
+      const ist = new Date(Date.now() + 5.5 * 3600 * 1000)
+      setT(format(ist, 'dd MMM, hh:mm:ss aa') + ' IST')
+    }
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [])
+  return <span className="tabnum text-[11px] text-[var(--color-muted)] hidden lg:inline">{t}</span>
 }
 
 export default function TopBar({ title, subtitle, action }: TopBarProps) {
@@ -32,6 +48,9 @@ export default function TopBar({ title, subtitle, action }: TopBarProps) {
         {/* Right cluster */}
         <div className="flex items-center gap-2 flex-wrap">
           {action && <div className="flex-shrink-0">{action}</div>}
+
+          {/* Live clock */}
+          <LiveClock />
 
           {/* Date range */}
           <DateRangeFilter />

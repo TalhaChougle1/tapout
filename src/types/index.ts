@@ -1,6 +1,14 @@
 export type BusinessId = 'tapout' | 'urbanthread' | 'fuelnutrition'
 export type BranchId = string
 
+// ── Automatic audit timestamps (non-editable by users) ──────────────────────
+export interface AuditStamp {
+  createdAt:  string   // ISO UTC
+  createdBy:  string   // user id or 'system'
+  updatedAt:  string   // ISO UTC
+  updatedBy:  string
+}
+
 export interface Business {
   id: BusinessId
   name: string
@@ -16,7 +24,7 @@ export interface Branch {
 }
 
 // ---- Ledger / Account Master ----
-export interface LedgerAccount {
+export interface LedgerAccount extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -26,7 +34,7 @@ export interface LedgerAccount {
   description?: string
 }
 
-export interface Vendor {
+export interface Vendor extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -36,7 +44,7 @@ export interface Vendor {
   contact: string
   email: string
   address: string
-  paymentTerms: number // days
+  paymentTerms: number
   bankName: string
   accountNo: string
   ifsc: string
@@ -44,7 +52,7 @@ export interface Vendor {
   category: string
 }
 
-export interface Customer {
+export interface Customer extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -58,7 +66,7 @@ export interface Customer {
   outstandingBalance: number
 }
 
-export interface BankAccount {
+export interface BankAccount extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -80,11 +88,12 @@ export interface SaleLineItem {
   amount: number
 }
 
-export interface Sale {
+export interface Sale extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
   invoiceNo: string
+  /** Editable transaction date (can be backdated) */
   date: string
   customerId: string
   customerName: string
@@ -97,10 +106,11 @@ export interface Sale {
   status: SaleStatus
 }
 
-export interface Receipt {
+export interface Receipt extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
+  /** Editable transaction date */
   date: string
   saleId: string
   invoiceNo: string
@@ -110,10 +120,11 @@ export interface Receipt {
   reference?: string
 }
 
-export interface Inflow {
+export interface Inflow extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
+  /** Editable transaction date */
   date: string
   description: string
   amount: number
@@ -123,10 +134,11 @@ export interface Inflow {
   bankAccountId?: string
 }
 
-export interface Outflow {
+export interface Outflow extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
+  /** Editable transaction date */
   date: string
   description: string
   amount: number
@@ -138,7 +150,7 @@ export interface Outflow {
   bankAccountId?: string
 }
 
-export interface BankStatement {
+export interface BankStatement extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -152,7 +164,7 @@ export interface BankStatement {
 }
 
 // ---- Salary ----
-export interface Employee {
+export interface Employee extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -168,7 +180,7 @@ export interface Employee {
   netPay: number
 }
 
-export interface Payroll {
+export interface Payroll extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -188,7 +200,7 @@ export interface Payroll {
 }
 
 // ---- Petty Cash ----
-export interface PettyCashEntry {
+export interface PettyCashEntry extends AuditStamp {
   id: string
   businessId: BusinessId
   branchId: BranchId
@@ -220,15 +232,15 @@ export interface AppUser {
 // ---- Audit Log ----
 export interface AuditEntry {
   id: string
-  ts: string              // ISO timestamp
+  ts: string
   userId: string
   userName: string
-  entity: string          // e.g. 'Sale', 'Employee'
+  entity: string
   entityId: string
-  entityLabel: string     // e.g. invoice number or name
+  entityLabel: string
   action: 'create' | 'update' | 'delete'
   diff?: Record<string, { from: unknown; to: unknown }>
-  undoSnapshot?: unknown  // serialised previous state for undo
+  undoSnapshot?: unknown
 }
 
 // ---- Admin / Settings ----
@@ -245,7 +257,7 @@ export interface BusinessConfig {
   gstDefault: number
   invoicePrefix: string
   paymentTermsDefault: number
-  fyStartMonth: number   // 1-12, e.g. 4 for April
+  fyStartMonth: number
 }
 
 export interface AdminBusiness {
@@ -297,4 +309,11 @@ export interface UndoAction {
   label: string
   ts: number
   undo: () => void
+}
+
+// ---- Demo / Presentation mode ----
+export interface GoalTarget {
+  businessId: string
+  monthlyRevenue: number
+  monthlyProfit: number
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Sidebar from './components/Sidebar'
@@ -6,6 +6,8 @@ import BottomNav from './components/BottomNav'
 import { ToastProvider } from './components/Toast'
 import { useAppStore } from './store/appStore'
 import LoginPage from './pages/LoginPage'
+import SplashScreen from './components/SplashScreen'
+import DemoModeEngine from './components/DemoModeEngine'
 
 // Route-level code splitting
 const DashboardPage     = lazy(() => import('./pages/dashboard/DashboardPage'))
@@ -78,14 +80,22 @@ function AppShell() {
 
 export default function App() {
   const { loggedIn, darkMode } = useAppStore()
+  const [splashDone, setSplashDone] = useState(() => sessionStorage.getItem('splashDone') === '1')
 
   // Apply dark mode class to <html>
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode)
   }, [darkMode])
 
+  const handleSplashDone = () => {
+    sessionStorage.setItem('splashDone', '1')
+    setSplashDone(true)
+  }
+
   return (
     <ToastProvider>
+      {!splashDone && <SplashScreen onDone={handleSplashDone} />}
+      <DemoModeEngine />
       {loggedIn ? <AppShell /> : <LoginPage />}
     </ToastProvider>
   )

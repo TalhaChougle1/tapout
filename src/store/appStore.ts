@@ -6,8 +6,11 @@ import type {
   Sale, Receipt, Inflow, Outflow, BankStatement,
   Employee, Payroll, PettyCashEntry, DateRange,
   AppUser, AuditEntry, AdminBusiness, AdminBranch,
-  WidgetConfig, WidgetId, UndoAction, UserRole,
+  WidgetConfig, UndoAction, AuditStamp,
 } from '@/types'
+
+// Allow callers to omit AuditStamp fields — the store stamps them at save time
+type Input<T extends AuditStamp> = Omit<T, keyof AuditStamp> & Partial<AuditStamp>
 import { resolveDateRange } from '@/utils/dateRange'
 import { format } from 'date-fns'
 import { BUSINESSES, BUSINESS_CONFIG } from '@/config/businesses'
@@ -15,7 +18,19 @@ import { BUSINESSES, BUSINESS_CONFIG } from '@/config/businesses'
 // ── helpers ────────────────────────────────────────────────────────────────
 export function uid() { return Math.random().toString(36).slice(2, 10) }
 
-function ts() { return new Date().toISOString() }
+/** Current ISO UTC timestamp — stamped at save time, never at form-open time */
+export function nowIso(): string { return new Date().toISOString() }
+
+/** Build an AuditStamp for a new record */
+export function mkStamp(userId: string): import('@/types').AuditStamp {
+  const t = nowIso()
+  return { createdAt: t, createdBy: userId, updatedAt: t, updatedBy: userId }
+}
+
+/** Build an updatedAt/updatedBy patch for an existing record */
+export function mkUpdate(userId: string): Pick<import('@/types').AuditStamp, 'updatedAt' | 'updatedBy'> {
+  return { updatedAt: nowIso(), updatedBy: userId }
+}
 
 const DEFAULT_WIDGETS: WidgetConfig[] = [
   { id: 'kpi-row',      label: 'KPI Cards',          visible: true,  col: 3 },
@@ -54,6 +69,11 @@ interface AppState {
   sidebarCollapsed: boolean
   widgetConfig: WidgetConfig[]
 
+  // Demo / Presentation modes
+  demoMode: boolean
+  presentationMode: boolean
+  goalTargets: import('@/types').GoalTarget[]
+
   // Audit
   auditLog: AuditEntry[]
 
@@ -88,6 +108,9 @@ interface AppState {
   toggleDarkMode: () => void
   setSidebarCollapsed: (v: boolean) => void
   setWidgetConfig: (cfg: WidgetConfig[]) => void
+  setDemoMode: (v: boolean) => void
+  setPresentationMode: (v: boolean) => void
+  updateGoalTarget: (g: import('@/types').GoalTarget) => void
 
   // Audit
   pushAudit: (entry: Omit<AuditEntry, 'id' | 'ts' | 'userId' | 'userName'>) => void
@@ -108,39 +131,39 @@ interface AppState {
   deleteUser: (id: string) => void
 
   // CRUD — data
-  addSale:    (s: Sale)    => void
+  addSale:    (s: Input<Sale>)    => void
   updateSale: (s: Sale)    => void
   deleteSale: (id: string) => void
 
-  addReceipt:    (r: Receipt)    => void
+  addReceipt:    (r: Input<Receipt>)    => void
   updateReceipt: (r: Receipt)    => void
   deleteReceipt: (id: string)    => void
 
-  addInflow:    (i: Inflow)    => void
+  addInflow:    (i: Input<Inflow>)    => void
   updateInflow: (i: Inflow)    => void
   deleteInflow: (id: string)   => void
 
-  addOutflow:    (o: Outflow)    => void
+  addOutflow:    (o: Input<Outflow>)    => void
   updateOutflow: (o: Outflow)    => void
   deleteOutflow: (id: string)    => void
 
-  addLedgerAccount:    (la: LedgerAccount)    => void
+  addLedgerAccount:    (la: Input<LedgerAccount>)    => void
   updateLedgerAccount: (la: LedgerAccount)    => void
   deleteLedgerAccount: (id: string)           => void
 
-  addVendor:    (v: Vendor)    => void
+  addVendor:    (v: Input<Vendor>)    => void
   updateVendor: (v: Vendor)    => void
   deleteVendor: (id: string)   => void
 
-  addCustomer:    (c: Customer)    => void
+  addCustomer:    (c: Input<Customer>)    => void
   updateCustomer: (c: Customer)    => void
   deleteCustomer: (id: string)     => void
 
-  addBankAccount:    (ba: BankAccount)    => void
+  addBankAccount:    (ba: Input<BankAccount>)    => void
   updateBankAccount: (ba: BankAccount)    => void
   deleteBankAccount: (id: string)         => void
 
-  addEmployee:    (e: Employee)    => void
+  addEmployee:    (e: Input<Employee>)    => void
   updateEmployee: (e: Employee)    => void
   deleteEmployee: (id: string)     => void
 
@@ -148,7 +171,7 @@ interface AppState {
   updatePayrollRow: (p: Payroll) => void
   deletePayrollRow: (id: string) => void
 
-  addPettyCash:    (pc: PettyCashEntry)    => void
+  addPettyCash:    (pc: Input<PettyCashEntry>)    => void
   updatePettyCash: (pc: PettyCashEntry)    => void
   deletePettyCash: (id: string)            => void
 
@@ -208,6 +231,11 @@ export const useAppStore = create<AppState>()(
       sidebarCollapsed: false,
       widgetConfig:     DEFAULT_WIDGETS,
 
+      // Demo / Presentation
+      demoMode:         false,
+      presentationMode: false,
+      goalTargets:      [],
+
       // Audit
       auditLog: [],
 
@@ -234,16 +262,23 @@ export const useAppStore = create<AppState>()(
         set({ dateRangeOption: option, customDateRange: custom ?? { from: range.from, to: range.to }, activeDateRange: range })
       },
 
-      toggleDarkMode:    ()  => set(st => ({ darkMode: !st.darkMode })),
+      toggleDarkMode:     ()  => set(st => ({ darkMode: !st.darkMode })),
       setSidebarCollapsed:(v) => set({ sidebarCollapsed: v }),
-      setWidgetConfig:   (cfg)=> set({ widgetConfig: cfg }),
+      setWidgetConfig:    (cfg)=> set({ widgetConfig: cfg }),
+      setDemoMode:        (v) => set({ demoMode: v }),
+      setPresentationMode:(v) => set({ presentationMode: v }),
+      updateGoalTarget:   (g) => set(st => ({
+        goalTargets: st.goalTargets.some(x => x.businessId === g.businessId)
+          ? st.goalTargets.map(x => x.businessId === g.businessId ? g : x)
+          : [...st.goalTargets, g],
+      })),
 
       // ── Audit ─────────────────────────────────────────────────────────
       pushAudit: (entry) => {
         const { currentUser } = get()
         set(st => ({
           auditLog: [
-            { ...entry, id: uid(), ts: ts(), userId: currentUser.id, userName: currentUser.name },
+            { ...entry, id: uid(), ts: nowIso(), userId: currentUser.id, userName: currentUser.name },
             ...st.auditLog.slice(0, 999),   // keep 1 000 entries
           ],
         }))
@@ -270,12 +305,14 @@ export const useAppStore = create<AppState>()(
 
       // ── Data CRUD (with audit) ─────────────────────────────────────────
       addSale: (s) => {
-        set(st => ({ sales: [...st.sales, s] }))
+        const stamped = { ...s, ...mkStamp(get().currentUser.id) }
+        set(st => ({ sales: [...st.sales, stamped] }))
         get().pushAudit({ entity: 'Sale', entityId: s.id, entityLabel: s.invoiceNo, action: 'create' })
       },
       updateSale: (s) => {
         const prev = get().sales.find(x => x.id === s.id)
-        set(st => ({ sales: st.sales.map(x => x.id === s.id ? s : x) }))
+        const stamped = { ...s, ...mkUpdate(get().currentUser.id) }
+        set(st => ({ sales: st.sales.map(x => x.id === s.id ? stamped : x) }))
         get().pushAudit({ entity: 'Sale', entityId: s.id, entityLabel: s.invoiceNo, action: 'update', undoSnapshot: prev })
       },
       deleteSale: (id) => {
@@ -289,14 +326,15 @@ export const useAppStore = create<AppState>()(
 
       addReceipt: (r) =>
         set(st => {
+          const stamped = { ...r, ...mkStamp(get().currentUser.id) } as Receipt
           const sales = st.sales.map(s => {
-            if (s.id !== r.saleId) return s
-            const paid = s.paidAmount + r.amount
+            if (s.id !== stamped.saleId) return s
+            const paid = s.paidAmount + stamped.amount
             const status: 'Paid' | 'Partial' | 'Unpaid' = paid >= s.total ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid'
             return { ...s, paidAmount: paid, status }
           })
-          get().pushAudit({ entity: 'Receipt', entityId: r.id, entityLabel: r.invoiceNo, action: 'create' })
-          return { receipts: [...st.receipts, r], sales }
+          get().pushAudit({ entity: 'Receipt', entityId: stamped.id, entityLabel: stamped.invoiceNo, action: 'create' })
+          return { receipts: [...st.receipts, stamped], sales }
         }),
       updateReceipt: (r) => {
         const prev = get().receipts.find(x => x.id === r.id)
@@ -312,56 +350,56 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      addInflow:    (i)  => { set(st => ({ inflows: [...st.inflows, i] })); get().pushAudit({ entity:'Inflow',  entityId:i.id, entityLabel:i.description, action:'create' }) },
-      updateInflow: (i)  => { set(st => ({ inflows: st.inflows.map(x => x.id===i.id?i:x) })); get().pushAudit({ entity:'Inflow',  entityId:i.id, entityLabel:i.description, action:'update' }) },
+      addInflow:    (i)  => { const stamped = { ...i, ...mkStamp(get().currentUser.id) } as Inflow; set(st => ({ inflows: [...st.inflows, stamped] })); get().pushAudit({ entity:'Inflow',  entityId:i.id, entityLabel:i.description, action:'create' }) },
+      updateInflow: (i) => { const s = { ...i, ...mkUpdate(get().currentUser.id) }; set(st => ({ inflows: st.inflows.map(x => x.id===s.id?s:x) })); get().pushAudit({ entity:'Inflow',  entityId:i.id, entityLabel:i.description, action:'update' }) },
       deleteInflow: (id) => {
         const prev = get().inflows.find(x=>x.id===id)
         set(st => ({ inflows: st.inflows.filter(x=>x.id!==id) }))
         if(prev){ get().pushAudit({ entity:'Inflow', entityId:id, entityLabel:prev.description, action:'delete', undoSnapshot:prev }); get().pushUndo({ label:`Delete inflow: ${prev.description}`, undo:()=>set(st=>({inflows:[...st.inflows,prev!]})) }) }
       },
 
-      addOutflow:    (o)  => { set(st => ({ outflows: [...st.outflows, o] })); get().pushAudit({ entity:'Outflow', entityId:o.id, entityLabel:o.description, action:'create' }) },
-      updateOutflow: (o)  => { set(st => ({ outflows: st.outflows.map(x => x.id===o.id?o:x) })); get().pushAudit({ entity:'Outflow', entityId:o.id, entityLabel:o.description, action:'update' }) },
+      addOutflow:    (o)  => { const stamped = { ...o, ...mkStamp(get().currentUser.id) } as Outflow; set(st => ({ outflows: [...st.outflows, stamped] })); get().pushAudit({ entity:'Outflow', entityId:o.id, entityLabel:o.description, action:'create' }) },
+      updateOutflow: (o) => { const s = { ...o, ...mkUpdate(get().currentUser.id) }; set(st => ({ outflows: st.outflows.map(x => x.id===s.id?s:x) })); get().pushAudit({ entity:'Outflow', entityId:o.id, entityLabel:o.description, action:'update' }) },
       deleteOutflow: (id) => {
         const prev = get().outflows.find(x=>x.id===id)
         set(st => ({ outflows: st.outflows.filter(x=>x.id!==id) }))
         if(prev){ get().pushAudit({ entity:'Outflow', entityId:id, entityLabel:prev.description, action:'delete', undoSnapshot:prev }); get().pushUndo({ label:`Delete outflow: ${prev.description}`, undo:()=>set(st=>({outflows:[...st.outflows,prev!]})) }) }
       },
 
-      addLedgerAccount:    (la)  => { set(st=>({ledgerAccounts:[...st.ledgerAccounts,la]})); get().pushAudit({entity:'LedgerAccount',entityId:la.id,entityLabel:la.name,action:'create'}) },
-      updateLedgerAccount: (la)  => { set(st=>({ledgerAccounts:st.ledgerAccounts.map(x=>x.id===la.id?la:x)})); get().pushAudit({entity:'LedgerAccount',entityId:la.id,entityLabel:la.name,action:'update'}) },
+      addLedgerAccount:    (la)  => { const s = { ...la, ...mkStamp(get().currentUser.id) } as LedgerAccount; set(st=>({ledgerAccounts:[...st.ledgerAccounts,s]})); get().pushAudit({entity:'LedgerAccount',entityId:la.id,entityLabel:la.name,action:'create'}) },
+      updateLedgerAccount: (la) => { const s = { ...la, ...mkUpdate(get().currentUser.id) }; set(st=>({ledgerAccounts:st.ledgerAccounts.map(x=>x.id===s.id?s:x)})); get().pushAudit({entity:'LedgerAccount',entityId:la.id,entityLabel:la.name,action:'update'}) },
       deleteLedgerAccount: (id)  => {
         const prev=get().ledgerAccounts.find(x=>x.id===id)
         set(st=>({ledgerAccounts:st.ledgerAccounts.filter(x=>x.id!==id)}))
         if(prev){ get().pushAudit({entity:'LedgerAccount',entityId:id,entityLabel:prev.name,action:'delete',undoSnapshot:prev}); get().pushUndo({label:`Delete account: ${prev.name}`,undo:()=>set(st=>({ledgerAccounts:[...st.ledgerAccounts,prev!]}))}) }
       },
 
-      addVendor:    (v)  => { set(st=>({vendors:[...st.vendors,v]})); get().pushAudit({entity:'Vendor',entityId:v.id,entityLabel:v.name,action:'create'}) },
-      updateVendor: (v)  => { set(st=>({vendors:st.vendors.map(x=>x.id===v.id?v:x)})); get().pushAudit({entity:'Vendor',entityId:v.id,entityLabel:v.name,action:'update'}) },
+      addVendor:    (v)  => { const s = { ...v, ...mkStamp(get().currentUser.id) } as Vendor; set(st=>({vendors:[...st.vendors,s]})); get().pushAudit({entity:'Vendor',entityId:v.id,entityLabel:v.name,action:'create'}) },
+      updateVendor: (v) => { const s = { ...v, ...mkUpdate(get().currentUser.id) }; set(st=>({vendors:st.vendors.map(x=>x.id===s.id?s:x)})); get().pushAudit({entity:'Vendor',entityId:v.id,entityLabel:v.name,action:'update'}) },
       deleteVendor: (id) => {
         const prev=get().vendors.find(x=>x.id===id)
         set(st=>({vendors:st.vendors.filter(x=>x.id!==id)}))
         if(prev){ get().pushAudit({entity:'Vendor',entityId:id,entityLabel:prev.name,action:'delete',undoSnapshot:prev}); get().pushUndo({label:`Delete vendor: ${prev.name}`,undo:()=>set(st=>({vendors:[...st.vendors,prev!]}))}) }
       },
 
-      addCustomer:    (c)  => { set(st=>({customers:[...st.customers,c]})); get().pushAudit({entity:'Customer',entityId:c.id,entityLabel:c.name,action:'create'}) },
-      updateCustomer: (c)  => { set(st=>({customers:st.customers.map(x=>x.id===c.id?c:x)})); get().pushAudit({entity:'Customer',entityId:c.id,entityLabel:c.name,action:'update'}) },
+      addCustomer:    (c)  => { const s = { ...c, ...mkStamp(get().currentUser.id) } as Customer; set(st=>({customers:[...st.customers,s]})); get().pushAudit({entity:'Customer',entityId:c.id,entityLabel:c.name,action:'create'}) },
+      updateCustomer: (c) => { const s = { ...c, ...mkUpdate(get().currentUser.id) }; set(st=>({customers:st.customers.map(x=>x.id===s.id?s:x)})); get().pushAudit({entity:'Customer',entityId:c.id,entityLabel:c.name,action:'update'}) },
       deleteCustomer: (id) => {
         const prev=get().customers.find(x=>x.id===id)
         set(st=>({customers:st.customers.filter(x=>x.id!==id)}))
         if(prev){ get().pushAudit({entity:'Customer',entityId:id,entityLabel:prev.name,action:'delete',undoSnapshot:prev}); get().pushUndo({label:`Delete customer: ${prev.name}`,undo:()=>set(st=>({customers:[...st.customers,prev!]}))}) }
       },
 
-      addBankAccount:    (ba)  => { set(st=>({bankAccounts:[...st.bankAccounts,ba]})); get().pushAudit({entity:'BankAccount',entityId:ba.id,entityLabel:ba.bankName,action:'create'}) },
-      updateBankAccount: (ba)  => { set(st=>({bankAccounts:st.bankAccounts.map(x=>x.id===ba.id?ba:x)})); get().pushAudit({entity:'BankAccount',entityId:ba.id,entityLabel:ba.bankName,action:'update'}) },
+      addBankAccount:    (ba)  => { const s = { ...ba, ...mkStamp(get().currentUser.id) } as BankAccount; set(st=>({bankAccounts:[...st.bankAccounts,s]})); get().pushAudit({entity:'BankAccount',entityId:ba.id,entityLabel:ba.bankName,action:'create'}) },
+      updateBankAccount: (ba) => { const s = { ...ba, ...mkUpdate(get().currentUser.id) }; set(st=>({bankAccounts:st.bankAccounts.map(x=>x.id===s.id?s:x)})); get().pushAudit({entity:'BankAccount',entityId:ba.id,entityLabel:ba.bankName,action:'update'}) },
       deleteBankAccount: (id)  => {
         const prev=get().bankAccounts.find(x=>x.id===id)
         set(st=>({bankAccounts:st.bankAccounts.filter(x=>x.id!==id)}))
         if(prev){ get().pushAudit({entity:'BankAccount',entityId:id,entityLabel:prev.bankName,action:'delete',undoSnapshot:prev}); get().pushUndo({label:`Delete bank: ${prev.bankName}`,undo:()=>set(st=>({bankAccounts:[...st.bankAccounts,prev!]}))}) }
       },
 
-      addEmployee:    (e)  => { set(st=>({employees:[...st.employees,e]})); get().pushAudit({entity:'Employee',entityId:e.id,entityLabel:e.name,action:'create'}) },
-      updateEmployee: (e)  => { set(st=>({employees:st.employees.map(x=>x.id===e.id?e:x)})); get().pushAudit({entity:'Employee',entityId:e.id,entityLabel:e.name,action:'update'}) },
+      addEmployee:    (e)  => { const stamped = { ...e, ...mkStamp(get().currentUser.id) } as Employee; set(st=>({employees:[...st.employees,stamped]})); get().pushAudit({entity:'Employee',entityId:e.id,entityLabel:e.name,action:'create'}) },
+      updateEmployee: (e) => { const s = { ...e, ...mkUpdate(get().currentUser.id) }; set(st=>({employees:st.employees.map(x=>x.id===s.id?s:x)})); get().pushAudit({entity:'Employee',entityId:e.id,entityLabel:e.name,action:'update'}) },
       deleteEmployee: (id) => {
         const prev=get().employees.find(x=>x.id===id)
         set(st=>({employees:st.employees.filter(x=>x.id!==id)}))
@@ -382,10 +420,12 @@ export const useAppStore = create<AppState>()(
             p.month === month && p.status === 'Paid' &&
             !st.payroll.find(op => op.id === p.id && op.status === 'Paid')
           )
+          const stamp = mkStamp(get().currentUser.id)
           const newOutflows = justPaid.map(p => ({
             id: 'of-sal-' + uid(), businessId: p.businessId, branchId: p.branchId, date: today,
             description: `Salary – ${p.employeeName} – ${p.month}`, amount: p.netPay,
             category: 'Salary', mode: 'Bank' as const,
+            ...stamp,
           }))
           return { payroll: updated, outflows: [...st.outflows, ...newOutflows] }
         }),
@@ -397,8 +437,8 @@ export const useAppStore = create<AppState>()(
         if(prev){ get().pushAudit({entity:'Payroll',entityId:id,entityLabel:prev.employeeName,action:'delete',undoSnapshot:prev}); get().pushUndo({label:`Delete payroll: ${prev.employeeName}`,undo:()=>set(st=>({payroll:[...st.payroll,prev!]}))}) }
       },
 
-      addPettyCash:    (pc)  => { set(st=>({pettyCash:[...st.pettyCash,pc]})); get().pushAudit({entity:'PettyCash',entityId:pc.id,entityLabel:pc.description,action:'create'}) },
-      updatePettyCash: (pc)  => { set(st=>({pettyCash:st.pettyCash.map(x=>x.id===pc.id?pc:x)})); get().pushAudit({entity:'PettyCash',entityId:pc.id,entityLabel:pc.description,action:'update'}) },
+      addPettyCash:    (pc)  => { const stamped = { ...pc, ...mkStamp(get().currentUser.id) } as PettyCashEntry; set(st=>({pettyCash:[...st.pettyCash,stamped]})); get().pushAudit({entity:'PettyCash',entityId:pc.id,entityLabel:pc.description,action:'create'}) },
+      updatePettyCash: (pc) => { const s = { ...pc, ...mkUpdate(get().currentUser.id) }; set(st=>({pettyCash:st.pettyCash.map(x=>x.id===s.id?s:x)})); get().pushAudit({entity:'PettyCash',entityId:pc.id,entityLabel:pc.description,action:'update'}) },
       deletePettyCash: (id)  => {
         const prev=get().pettyCash.find(x=>x.id===id)
         set(st=>({pettyCash:st.pettyCash.filter(x=>x.id!==id)}))
@@ -435,8 +475,8 @@ export const useAppStore = create<AppState>()(
       }),
     }),
     {
-      name: 'tapout-accounts-v2',
-      version: 2,
+      name: 'tapout-accounts-v3',
+      version: 3,
       partialize: (st) => {
         // Don't persist the ephemeral undo stack
         const { undoStack: _, ...rest } = st
@@ -482,3 +522,5 @@ export function useFilteredData() {
 export function useAdminConfig(businessId: string) {
   return useAppStore(st => st.adminBusinesses.find(b => b.id === businessId))
 }
+
+
