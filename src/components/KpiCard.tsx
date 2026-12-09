@@ -21,11 +21,11 @@ export default function KpiCard({ label, value, sub, icon, change, hero, color }
 
   return (
     <div
-      className={`rounded-2xl p-4 card-shadow flex flex-col gap-1.5 ${hero ? 'hero-gradient text-white' : 'bg-white'}`}
+      className={`rounded-2xl p-4  flex flex-col gap-1.5 ${hero ? 'hero-gradient text-white' : 'bg-white'}`}
       style={!hero && color ? { borderTop: `3px solid ${color}` } : {}}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className={`text-[11px] font-semibold uppercase tracking-wider leading-tight ${hero ? 'text-blue-100' : 'text-gray-500'}`}>
+        <span className={`text-[11px] font-semibold uppercase tracking-wider leading-tight ${hero ? 'text-blue-100' : 'text-[var(--color-muted)]'}`}>
           {label}
         </span>
         {icon && (
@@ -55,10 +55,11 @@ export default function KpiCard({ label, value, sub, icon, change, hero, color }
             </span>
           )}
           {sub && (
-            <span className={`text-[11px] leading-tight ${hero ? 'text-blue-100' : 'text-gray-400'}`}>{sub}</span>
+            <span className={`text-[11px] leading-tight ${hero ? 'text-blue-100' : 'text-[var(--color-muted)]'}`}>{sub}</span>
           )}
         </div>
       )}
     </div>
   )
 }
+

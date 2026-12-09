@@ -62,7 +62,7 @@ export default function LedgerTab() {
   return (
     <div>
       <div className="flex justify-end mb-4">
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)] transition-colors">
           <Plus size={16} /> Add Account
         </button>
       </div>
@@ -77,8 +77,8 @@ export default function LedgerTab() {
           {
             key: '_actions', header: '', sortable: false, render: (r) => (
               <div className="flex gap-2">
-                <button onClick={() => openEdit(r as LedgerAccount)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded"><Pencil size={14} /></button>
-                <button onClick={() => handleDelete(r as LedgerAccount)} className="p-1.5 text-gray-400 hover:text-red-500 rounded"><Trash2 size={14} /></button>
+                <button onClick={() => openEdit(r as LedgerAccount)} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded"><Pencil size={14} /></button>
+                <button onClick={() => handleDelete(r as LedgerAccount)} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded"><Trash2 size={14} /></button>
               </div>
             )
           },
@@ -88,34 +88,36 @@ export default function LedgerTab() {
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Ledger Account' : 'Add Ledger Account'}>
         <div className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Account Name</label>
+            <label className="text-sm font-medium text-[var(--color-text)] block mb-1">Account Name</label>
             <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Type</label>
+            <label className="text-sm font-medium text-[var(--color-text)] block mb-1">Type</label>
             <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30">
               {TYPES.map(t => <option key={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Balance (₹)</label>
+            <label className="text-sm font-medium text-[var(--color-text)] block mb-1">Balance (₹)</label>
             <input type="number" value={form.balance} onChange={e => setForm(f => ({ ...f, balance: e.target.value }))}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700 block mb-1">Description</label>
+            <label className="text-sm font-medium text-[var(--color-text)] block mb-1">Description</label>
             <input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+              className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
           <div className="flex justify-end gap-3">
-            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-            <button onClick={handleSave} className="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
+            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
+            <button onClick={handleSave} className="px-4 py-2 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">Save</button>
           </div>
         </div>
       </Modal>
     </div>
   )
 }
+
+
 

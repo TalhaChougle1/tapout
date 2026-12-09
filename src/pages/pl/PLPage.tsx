@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useAppStore } from '@/store/appStore'
 import { inr, pctChange, formatPctChange } from '@/utils/format'
 import { inRange, resolveDateRange } from '@/utils/dateRange'
-import PageHeader from '@/components/PageHeader'
+import TopBar from '@/components/TopBar'
 import { BUSINESSES, getConfig } from '@/config/businesses'
 import { exportCsv } from '@/utils/csv'
 import { useToast } from '@/components/Toast'
@@ -95,21 +95,21 @@ function PLRow({ row, expanded, onToggle }: { row: PLRow; expanded: boolean; onT
   const change = pctChange(row.current, row.previous)
   const isNegative = row.current < 0
   return (
-    <tr className={`border-b border-gray-50 ${row.bold ? 'bg-gray-50/60' : ''}`}>
+    <tr className={`border-b border-gray-50 ${row.bold ? 'bg-[var(--color-page-bg)]/60' : ''}`}>
       <td className="px-4 py-2.5" style={{ paddingLeft: `${(row.indent ?? 0) * 20 + 16}px` }}>
-        <span className={`text-sm ${row.bold ? 'font-bold text-gray-800' : 'text-gray-600'}`}>
+        <span className={`text-sm ${row.bold ? 'font-bold text-[var(--color-text)]' : 'text-[var(--color-text-2)]'}`}>
           {row.expandable && (
-            <button onClick={onToggle} className="mr-1 text-gray-400 hover:text-gray-700">
+            <button onClick={onToggle} className="mr-1 text-[var(--color-muted)] hover:text-[var(--color-text)]">
               {expanded ? <ChevronDown size={13} className="inline" /> : <ChevronRight size={13} className="inline" />}
             </button>
           )}
           {row.label}
         </span>
       </td>
-      <td className={`px-4 py-2.5 text-right tabnum text-sm ${row.bold ? 'font-bold' : ''} ${row.highlight === 'profit' ? (isNegative ? 'text-red-600' : 'text-emerald-600') : 'text-gray-800'}`}>
+      <td className={`px-4 py-2.5 text-right tabnum text-sm ${row.bold ? 'font-bold' : ''} ${row.highlight === 'profit' ? (isNegative ? 'text-red-600' : 'text-emerald-600') : 'text-[var(--color-text)]'}`}>
         {inr(row.current)}
       </td>
-      <td className={`px-4 py-2.5 text-right tabnum text-sm ${row.bold ? 'font-bold' : ''} text-gray-500`}>
+      <td className={`px-4 py-2.5 text-right tabnum text-sm ${row.bold ? 'font-bold' : ''} text-[var(--color-muted)]`}>
         {inr(row.previous)}
       </td>
       <td className={`px-4 py-2.5 text-right tabnum text-xs font-semibold ${change >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
@@ -171,13 +171,12 @@ export default function PLPage() {
 
   return (
     <div>
-      <PageHeader title="Profit & Loss"
-        action={
+      <TopBar title="Profit & Loss" action={
           <div className="flex gap-2">
-            <button onClick={handleExportCsv} className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-xl hover:bg-gray-50">
+            <button onClick={handleExportCsv} className="flex items-center gap-2 px-3 py-2 text-sm border border-[var(--color-border)] rounded-xl hover:bg-[var(--color-page-bg)]">
               <Download size={14} /> CSV
             </button>
-            <button onClick={() => toast('PDF export — Demo only', 'info')} className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-xl hover:bg-gray-50">
+            <button onClick={() => toast('PDF export — Demo only', 'info')} className="flex items-center gap-2 px-3 py-2 text-sm border border-[var(--color-border)] rounded-xl hover:bg-[var(--color-page-bg)]">
               <FileText size={14} /> PDF
             </button>
           </div>
@@ -186,15 +185,15 @@ export default function PLPage() {
 
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Revenue</div><div className="text-xl font-bold tabnum">{inr(pl.curSales)}</div></div>
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Gross Profit</div><div className="text-xl font-bold tabnum">{inr(pl.curGross)}</div></div>
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Net Profit</div><div className={`text-xl font-bold tabnum ${pl.curNet >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{inr(pl.curNet)}</div></div>
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Net Margin</div><div className={`text-xl font-bold tabnum ${Number(margin) >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{margin}%</div></div>
+        <div className="card p-4 "><div className="text-xs text-[var(--color-muted)]">Revenue</div><div className="text-xl font-bold tabnum">{inr(pl.curSales)}</div></div>
+        <div className="card p-4 "><div className="text-xs text-[var(--color-muted)]">Gross Profit</div><div className="text-xl font-bold tabnum">{inr(pl.curGross)}</div></div>
+        <div className="card p-4 "><div className="text-xs text-[var(--color-muted)]">Net Profit</div><div className={`text-xl font-bold tabnum ${pl.curNet >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{inr(pl.curNet)}</div></div>
+        <div className="card p-4 "><div className="text-xs text-[var(--color-muted)]">Net Margin</div><div className={`text-xl font-bold tabnum ${Number(margin) >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{margin}%</div></div>
       </div>
 
       {/* Trend Chart */}
-      <div className="bg-white rounded-2xl p-5 card-shadow mb-6">
-        <h3 className="text-sm font-bold text-gray-700 mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Profit Trend — 6 Months</h3>
+      <div className="card p-5  mb-6">
+        <h3 className="text-sm font-bold text-[var(--color-text)] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Profit Trend — 6 Months</h3>
         <ResponsiveContainer width="100%" height={200}>
           <LineChart data={trendData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#F0F4FF" />
@@ -210,20 +209,20 @@ export default function PLPage() {
       </div>
 
       {/* P&L Table */}
-      <div className="bg-white rounded-2xl overflow-hidden card-shadow mb-6">
-        <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-          <span className="text-sm font-bold text-gray-700" style={{ fontFamily: 'var(--font-heading)' }}>
+      <div className="card overflow-hidden  mb-6">
+        <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+          <span className="text-sm font-bold text-[var(--color-text)]" style={{ fontFamily: 'var(--font-heading)' }}>
             P&L Statement — {activeDateRange.label}
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b">
-                <th className="px-4 py-3 text-left font-semibold text-gray-600">Line Item</th>
-                <th className="px-4 py-3 text-right font-semibold text-gray-600">Current Period</th>
-                <th className="px-4 py-3 text-right font-semibold text-gray-600">Previous Period</th>
-                <th className="px-4 py-3 text-right font-semibold text-gray-600">Change %</th>
+              <tr className="bg-[var(--color-page-bg)] border-b">
+                <th className="px-4 py-3 text-left font-semibold text-[var(--color-text-2)]">Line Item</th>
+                <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)]">Current Period</th>
+                <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)]">Previous Period</th>
+                <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)]">Change %</th>
               </tr>
             </thead>
             <tbody>
@@ -242,10 +241,10 @@ export default function PLPage() {
 
       {/* Compare Branches */}
       {selectedBusinessId !== 'all' && branches.length > 1 && (
-        <div className="bg-white rounded-2xl overflow-hidden card-shadow">
+        <div className="card overflow-hidden ">
           <button
             onClick={() => setCompareBranches(c => !c)}
-            className="w-full px-4 py-3 border-b border-gray-100 flex items-center justify-between text-sm font-bold text-gray-700"
+            className="w-full px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between text-sm font-bold text-[var(--color-text)]"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             Branch Comparison
@@ -255,11 +254,11 @@ export default function PLPage() {
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-50 border-b">
-                    <th className="px-4 py-3 text-left font-semibold text-gray-600">Branch</th>
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">Revenue</th>
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">Gross Profit</th>
-                    <th className="px-4 py-3 text-right font-semibold text-gray-600">Net Profit</th>
+                  <tr className="bg-[var(--color-page-bg)] border-b">
+                    <th className="px-4 py-3 text-left font-semibold text-[var(--color-text-2)]">Branch</th>
+                    <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)]">Revenue</th>
+                    <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)]">Gross Profit</th>
+                    <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)]">Net Profit</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -280,4 +279,6 @@ export default function PLPage() {
     </div>
   )
 }
+
+
 

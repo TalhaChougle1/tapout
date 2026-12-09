@@ -65,13 +65,13 @@ export default function InflowTab() {
           {inr(total)} total inflow
         </div>
         <button onClick={openAdd}
-          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 active:scale-95 transition-all">
+          className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)] active:scale-95 transition-all">
           <Plus size={16} /> Add Inflow
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 card-shadow mb-5">
-        <h3 className="text-sm font-bold text-gray-700 mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Monthly Inflow</h3>
+      <div className="card p-4  mb-5">
+        <h3 className="text-sm font-bold text-[var(--color-text)] mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Monthly Inflow</h3>
         <ResponsiveContainer width="100%" height={160}>
           <BarChart data={monthlyData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#F0F4FF" />
@@ -96,8 +96,8 @@ export default function InflowTab() {
             key: '_actions', header: '', sortable: false,
             render: r => (
               <div className="flex gap-1">
-                <button onClick={() => openEdit(r as Inflow)}  className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg"><Pencil size={14} /></button>
-                <button onClick={() => { deleteInflow((r as Inflow).id); toast('Deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg"><Trash2 size={14} /></button>
+                <button onClick={() => openEdit(r as Inflow)}  className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded-lg"><Pencil size={14} /></button>
+                <button onClick={() => { deleteInflow((r as Inflow).id); toast('Deleted', 'info') }} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded-lg"><Trash2 size={14} /></button>
               </div>
             ),
           },
@@ -106,31 +106,31 @@ export default function InflowTab() {
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Edit Inflow' : 'Add Inflow'}>
         <div className="space-y-3">
-          <div><label className="text-xs font-medium text-gray-600 block mb-1">Description</label><input value={form.description} onChange={f('description')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" /></div>
-          <div><label className="text-xs font-medium text-gray-600 block mb-1">Amount (₹)</label><input type="number" value={form.amount} onChange={f('amount')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" /></div>
+          <div><label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Description</label><input value={form.description} onChange={f('description')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" /></div>
+          <div><label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Amount (₹)</label><input type="number" value={form.amount} onChange={f('amount')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" /></div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Category</label>
-            <select value={form.category} onChange={f('category')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Category</label>
+            <select value={form.category} onChange={f('category')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm">
               {config.incomeCategories.map(c => <option key={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Mode</label>
-            <select value={form.mode} onChange={f('mode')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Mode</label>
+            <select value={form.mode} onChange={f('mode')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm">
               {['Cash', 'UPI', 'Bank', 'Cheque'].map(m => <option key={m}>{m}</option>)}
             </select>
           </div>
-          <div><label className="text-xs font-medium text-gray-600 block mb-1">Reference</label><input value={form.reference} onChange={f('reference')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" /></div>
+          <div><label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Reference</label><input value={form.reference} onChange={f('reference')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" /></div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Bank Account</label>
-            <select value={form.bankAccountId} onChange={f('bankAccountId')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm">
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Bank Account</label>
+            <select value={form.bankAccountId} onChange={f('bankAccountId')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm">
               <option value="">—</option>
               {bizBanks.map(b => <option key={b.id} value={b.id}>{b.bankName} •••{b.accountNo.slice(-4)}</option>)}
             </select>
           </div>
           <div className="flex gap-3 pt-2">
-            <button onClick={() => setOpen(false)} className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-            <button onClick={handleSave} className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">
+            <button onClick={() => setOpen(false)} className="flex-1 py-2.5 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
+            <button onClick={handleSave} className="flex-1 py-2.5 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">
               {editing ? 'Save Changes' : 'Add'}
             </button>
           </div>
@@ -139,3 +139,5 @@ export default function InflowTab() {
     </div>
   )
 }
+
+

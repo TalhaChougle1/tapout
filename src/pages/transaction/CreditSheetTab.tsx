@@ -46,15 +46,15 @@ export default function CreditSheetTab() {
     <div>
       {/* KPI summary */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-5">
-        <div className="bg-white rounded-xl p-4 card-shadow">
+        <div className="card p-4 ">
           <div className="text-xs text-gray-400">Total Outstanding</div>
           <div className="text-xl font-bold tabnum text-red-600 mt-1">{inr(totalOutstanding)}</div>
         </div>
-        <div className="bg-white rounded-xl p-4 card-shadow">
+        <div className="card p-4 ">
           <div className="text-xs text-gray-400">Overdue (&gt;30 days)</div>
           <div className="text-xl font-bold tabnum text-orange-600 mt-1">{inr(overdueAmount)}</div>
         </div>
-        <div className="bg-white rounded-xl p-4 card-shadow col-span-2 md:col-span-1">
+        <div className="card p-4  col-span-2 md:col-span-1">
           <div className="text-xs text-gray-400">Open Invoices</div>
           <div className="text-xl font-bold tabnum mt-1">{outstanding.length}</div>
         </div>
@@ -63,12 +63,12 @@ export default function CreditSheetTab() {
       {/* Mobile card list */}
       <div className="md:hidden flex flex-col gap-2">
         {outstanding.length === 0 ? (
-          <div className="text-center text-gray-400 text-sm py-8">No outstanding balances</div>
+          <div className="text-center text-[var(--color-muted)] text-sm py-8">No outstanding balances</div>
         ) : outstanding.map(s => (
-          <div key={s.id} className={`bg-white rounded-xl border px-4 py-3 card-shadow ${isOverdue(s) ? 'border-red-200' : 'border-gray-100'}`}>
+          <div key={s.id} className={`card border px-4 py-3  ${isOverdue(s) ? 'border-red-200' : 'border-[var(--color-border)]'}`}>
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
-                <div className="font-semibold text-gray-800 text-sm">{s.customerName}</div>
+                <div className="font-semibold text-[var(--color-text)] text-sm">{s.customerName}</div>
                 <div className="text-xs text-gray-400">{s.invoiceNo} · {fmtDate(s.date)}</div>
               </div>
               <StatusChip status={s.status} />
@@ -80,7 +80,7 @@ export default function CreditSheetTab() {
               </div>
               {isOverdue(s) && <div className="text-xs text-red-600 font-semibold">OVERDUE</div>}
               <button onClick={() => { setPayModal(s); setAmount(String(s.total - s.paidAmount)) }}
-                className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700">
+                className="px-3 py-1.5 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">
                 Pay
               </button>
             </div>
@@ -89,11 +89,11 @@ export default function CreditSheetTab() {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden md:block bg-white rounded-2xl overflow-hidden card-shadow">
+      <div className="hidden md:block card overflow-hidden ">
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b">
+              <tr className="bg-[var(--color-page-bg)] border-b">
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Customer</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Invoice</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Date</th>
@@ -110,7 +110,7 @@ export default function CreditSheetTab() {
                 <tr key={s.id} className={`border-b border-gray-50 ${isOverdue(s) ? 'bg-red-50/40' : ''}`}>
                   <td className="px-4 py-3 font-medium">{s.customerName}</td>
                   <td className="px-4 py-3 text-blue-600 font-medium">{s.invoiceNo}</td>
-                  <td className={`px-4 py-3 text-sm ${isOverdue(s) ? 'text-red-600 font-semibold' : 'text-gray-500'}`}>
+                  <td className={`px-4 py-3 text-sm ${isOverdue(s) ? 'text-red-600 font-semibold' : 'text-[var(--color-muted)]'}`}>
                     {fmtDate(s.date)}{isOverdue(s) ? ' — OVERDUE' : ''}
                   </td>
                   <td className="px-4 py-3 text-right tabnum font-semibold text-red-600">{inr(s.total - s.paidAmount)}</td>
@@ -134,20 +134,20 @@ export default function CreditSheetTab() {
               <div className="text-blue-600 text-xs mt-0.5">Balance Due: {inr(payModal.total - payModal.paidAmount)}</div>
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 block mb-1">Amount (₹)</label>
+              <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Amount (₹)</label>
               <input type="number" value={amount} onChange={e => setAmount(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 block mb-1">Mode</label>
+              <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Mode</label>
               <select value={mode} onChange={e => setMode(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+                className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none">
                 {['Cash', 'UPI', 'Bank', 'Cheque'].map(m => <option key={m}>{m}</option>)}
               </select>
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setPayModal(null)} className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-              <button onClick={handlePay} className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
+              <button onClick={() => setPayModal(null)} className="flex-1 py-2.5 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
+              <button onClick={handlePay} className="flex-1 py-2.5 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">Save</button>
             </div>
           </div>
         )}
@@ -155,3 +155,5 @@ export default function CreditSheetTab() {
     </div>
   )
 }
+
+

@@ -1,33 +1,92 @@
-import { Routes, Route } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import Sidebar from './components/Sidebar'
+import BottomNav from './components/BottomNav'
 import { ToastProvider } from './components/Toast'
-import DashboardPage from './pages/dashboard/DashboardPage'
-import AccountMasterPage from './pages/accountmaster/AccountMasterPage'
-import TransactionPage from './pages/transaction/TransactionPage'
-import SalaryPage from './pages/salary/SalaryPage'
-import PettyCashPage from './pages/pettycash/PettyCashPage'
-import PLPage from './pages/pl/PLPage'
-import SettingsPage from './pages/SettingsPage'
+import { useAppStore } from './store/appStore'
+import LoginPage from './pages/LoginPage'
+
+// Route-level code splitting
+const DashboardPage     = lazy(() => import('./pages/dashboard/DashboardPage'))
+const AccountMasterPage = lazy(() => import('./pages/accountmaster/AccountMasterPage'))
+const TransactionPage   = lazy(() => import('./pages/transaction/TransactionPage'))
+const SalaryPage        = lazy(() => import('./pages/salary/SalaryPage'))
+const PettyCashPage     = lazy(() => import('./pages/pettycash/PettyCashPage'))
+const PLPage            = lazy(() => import('./pages/pl/PLPage'))
+const SettingsPage      = lazy(() => import('./pages/SettingsPage'))
+const AdminPage         = lazy(() => import('./pages/admin/AdminPage'))
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-5 p-6">
+      <div className="h-8 w-48 skeleton rounded-xl" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[...Array(4)].map((_,i) => <div key={i} className="h-28 skeleton rounded-[var(--radius-lg)]"/>)}
+      </div>
+      <div className="h-64 skeleton rounded-[var(--radius-lg)]"/>
+    </div>
+  )
+}
+
+function PageTransition({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function AppShell() {
+  const location = useLocation()
+
+  return (
+    <div className="flex min-h-dvh bg-[var(--color-page-bg)]">
+      <Sidebar />
+
+      <main className="flex-1 overflow-auto min-h-dvh
+        pt-14 md:pt-0
+        pb-20 md:pb-0">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 md:px-6 py-4 md:py-6">
+          <AnimatePresence mode="wait">
+            <Suspense fallback={<PageSkeleton />}>
+              <Routes location={location} key={location.pathname}>
+                <Route path="/" element={<PageTransition><DashboardPage /></PageTransition>} />
+                <Route path="/account-master/*" element={<PageTransition><AccountMasterPage /></PageTransition>} />
+                <Route path="/transaction/*"    element={<PageTransition><TransactionPage /></PageTransition>} />
+                <Route path="/salary"           element={<PageTransition><SalaryPage /></PageTransition>} />
+                <Route path="/petty-cash"       element={<PageTransition><PettyCashPage /></PageTransition>} />
+                <Route path="/pl"               element={<PageTransition><PLPage /></PageTransition>} />
+                <Route path="/settings"         element={<PageTransition><SettingsPage /></PageTransition>} />
+                <Route path="/admin/*"          element={<PageTransition><AdminPage /></PageTransition>} />
+              </Routes>
+            </Suspense>
+          </AnimatePresence>
+        </div>
+      </main>
+
+      {/* Mobile bottom navigation */}
+      <BottomNav />
+    </div>
+  )
+}
 
 export default function App() {
+  const { loggedIn, darkMode } = useAppStore()
+
+  // Apply dark mode class to <html>
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode)
+  }, [darkMode])
+
   return (
     <ToastProvider>
-      <div className="flex min-h-screen bg-surface">
-        <Sidebar />
-        <main className="flex-1 overflow-auto min-h-screen pt-14 md:pt-0">
-          <div className="max-w-screen-xl mx-auto p-3 sm:p-4 md:p-6 pb-8">
-            <Routes>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/account-master/*" element={<AccountMasterPage />} />
-              <Route path="/transaction/*" element={<TransactionPage />} />
-              <Route path="/salary" element={<SalaryPage />} />
-              <Route path="/petty-cash" element={<PettyCashPage />} />
-              <Route path="/pl" element={<PLPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-            </Routes>
-          </div>
-        </main>
-      </div>
+      {loggedIn ? <AppShell /> : <LoginPage />}
     </ToastProvider>
   )
 }

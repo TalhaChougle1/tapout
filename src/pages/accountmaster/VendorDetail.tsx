@@ -48,14 +48,14 @@ export default function VendorDetail() {
 
   return (
     <div className="max-w-4xl">
-      <button onClick={() => navigate('/account-master/vendors')} className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 mb-6">
+      <button onClick={() => navigate('/account-master/vendors')} className="flex items-center gap-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] mb-6">
         <ArrowLeft size={15} /> Back to Vendors
       </button>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         {/* Profile */}
-        <div className="bg-white rounded-2xl p-5 card-shadow">
-          <h2 className="text-lg font-bold text-gray-800 mb-4" style={{ fontFamily: 'var(--font-heading)' }}>{vendor.name}</h2>
+        <div className="card p-5 ">
+          <h2 className="text-lg font-bold text-[var(--color-text)] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>{vendor.name}</h2>
           <dl className="grid grid-cols-2 gap-2 text-sm">
             {[
               ['Category', vendor.category], ['GSTIN', vendor.gstin], ['PAN', vendor.pan],
@@ -69,12 +69,12 @@ export default function VendorDetail() {
         </div>
 
         {/* Outstanding + Aging */}
-        <div className="bg-white rounded-2xl p-5 card-shadow">
+        <div className="card p-5 ">
           <div className="mb-4">
-            <div className="text-xs text-gray-400 mb-1">Outstanding Balance</div>
+            <div className="text-xs text-[var(--color-muted)] mb-1">Outstanding Balance</div>
             <div className="text-3xl font-bold text-red-600 tabnum" style={{ fontFamily: 'var(--font-heading)' }}>{inr(vendor.outstandingBalance)}</div>
           </div>
-          <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Aging</div>
+          <div className="text-xs font-semibold text-[var(--color-muted)] uppercase tracking-wider mb-3">Aging</div>
           <div className="space-y-2">
             {aging.map(({ label, amount }) => (
               <div key={label} className="flex justify-between items-center">
@@ -87,8 +87,8 @@ export default function VendorDetail() {
       </div>
 
       {/* Monthly spend chart */}
-      <div className="bg-white rounded-2xl p-5 card-shadow mb-6">
-        <h3 className="text-sm font-bold text-gray-700 mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Monthly Payments</h3>
+      <div className="card p-5  mb-6">
+        <h3 className="text-sm font-bold text-[var(--color-text)] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Monthly Payments</h3>
         <ResponsiveContainer width="100%" height={160}>
           <BarChart data={monthlySpend}>
             <CartesianGrid strokeDasharray="3 3" stroke="#F0F4FF" />
@@ -101,8 +101,8 @@ export default function VendorDetail() {
       </div>
 
       {/* Transaction history */}
-      <div className="bg-white rounded-2xl p-5 card-shadow">
-        <h3 className="text-sm font-bold text-gray-700 mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Transaction History</h3>
+      <div className="card p-5 ">
+        <h3 className="text-sm font-bold text-[var(--color-text)] mb-4" style={{ fontFamily: 'var(--font-heading)' }}>Transaction History</h3>
         <DataTable
           data={txHistory as unknown[]}
           csvFilename={`vendor-${vendorId}-history.csv`}
@@ -118,5 +118,6 @@ export default function VendorDetail() {
     </div>
   )
 }
+
 
 

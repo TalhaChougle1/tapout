@@ -62,7 +62,7 @@ export default function ReceiptTab() {
     <div>
       <div className="flex justify-end mb-4">
         <button onClick={openAdd}
-          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 active:scale-95 transition-all">
+          className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)] active:scale-95 transition-all">
           <Plus size={16} /> Record Receipt
         </button>
       </div>
@@ -81,8 +81,8 @@ export default function ReceiptTab() {
             key: '_actions', header: '', sortable: false,
             render: r => (
               <div className="flex gap-1">
-                <button onClick={() => openEdit(r as Receipt)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg"><Pencil size={14} /></button>
-                <button onClick={() => { deleteReceipt((r as Receipt).id); toast('Deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg"><Trash2 size={14} /></button>
+                <button onClick={() => openEdit(r as Receipt)} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded-lg"><Pencil size={14} /></button>
+                <button onClick={() => { deleteReceipt((r as Receipt).id); toast('Deleted', 'info') }} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded-lg"><Trash2 size={14} /></button>
               </div>
             ),
           },
@@ -92,9 +92,9 @@ export default function ReceiptTab() {
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Edit Receipt' : 'Record Receipt'}>
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Invoice</label>
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Invoice</label>
             <select value={saleId} onChange={e => { setSaleId(e.target.value); setAmount(String(unpaidSales.find(s => s.id === e.target.value)?.total ?? '')) }}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+              className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30">
               <option value="">Choose invoice…</option>
               {unpaidSales.map(s => <option key={s.id} value={s.id}>{s.invoiceNo} — {s.customerName} — Balance: {inr(s.total - s.paidAmount)}</option>)}
             </select>
@@ -108,26 +108,26 @@ export default function ReceiptTab() {
           )}
 
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Amount Received (₹)</label>
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Amount Received (₹)</label>
             <input type="number" value={amount} onChange={e => setAmount(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" />
+              className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Payment Mode</label>
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Payment Mode</label>
             <select value={mode} onChange={e => setMode(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+              className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none">
               {['Cash', 'UPI', 'Bank', 'Cheque'].map(m => <option key={m}>{m}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Reference / UTR</label>
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Reference / UTR</label>
             <input value={reference} onChange={e => setReference(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+              className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
 
           <div className="flex gap-3 pt-1">
-            <button onClick={() => setOpen(false)} className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-            <button onClick={handleSave} className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">
+            <button onClick={() => setOpen(false)} className="flex-1 py-2.5 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
+            <button onClick={handleSave} className="flex-1 py-2.5 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">
               {editing ? 'Save Changes' : 'Save Receipt'}
             </button>
           </div>
@@ -136,3 +136,5 @@ export default function ReceiptTab() {
     </div>
   )
 }
+
+

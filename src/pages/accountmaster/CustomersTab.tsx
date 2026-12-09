@@ -46,7 +46,7 @@ export default function CustomersTab() {
   return (
     <div>
       <div className="flex justify-end mb-4">
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)] transition-colors">
           <Plus size={16} /> Add {config.customerLabel}
         </button>
       </div>
@@ -60,12 +60,12 @@ export default function CustomersTab() {
           { key: 'joiningDate', header: 'Joined', render: r => fmtDate((r as Customer).joiningDate) },
           { key: 'membershipType', header: 'Type', render: r => (r as Customer).membershipType ?? '—' },
           { key: 'status', header: 'Status', render: r => <StatusChip status={(r as Customer).status} /> },
-          { key: 'outstandingBalance', header: 'Outstanding', render: r => <span className={`tabnum font-semibold ${(r as Customer).outstandingBalance > 0 ? 'text-red-600' : 'text-gray-400'}`}>{inr((r as Customer).outstandingBalance)}</span> },
+          { key: 'outstandingBalance', header: 'Outstanding', render: r => <span className={`tabnum font-semibold ${(r as Customer).outstandingBalance > 0 ? 'text-red-600' : 'text-[var(--color-muted)]'}`}>{inr((r as Customer).outstandingBalance)}</span> },
           {
             key: '_actions', header: '', sortable: false, render: r => (
               <div className="flex gap-1">
-                <button onClick={() => openEdit(r as Customer)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded"><Pencil size={14} /></button>
-                <button onClick={() => { deleteCustomer((r as Customer).id); toast('Deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded"><Trash2 size={14} /></button>
+                <button onClick={() => openEdit(r as Customer)} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded"><Pencil size={14} /></button>
+                <button onClick={() => { deleteCustomer((r as Customer).id); toast('Deleted', 'info') }} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded"><Trash2 size={14} /></button>
               </div>
             )
           },
@@ -80,24 +80,26 @@ export default function CustomersTab() {
             { label: 'Outstanding Balance (₹)', k: 'outstandingBalance' },
           ].map(({ label, k }) => (
             <div key={k}>
-              <label className="text-xs font-medium text-gray-600 block mb-1">{label}</label>
+              <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">{label}</label>
               <input value={(form as Record<string, string>)[k]} onChange={f(k)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
             </div>
           ))}
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Status</label>
-            <select value={form.status} onChange={f('status')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Status</label>
+            <select value={form.status} onChange={f('status')} className="w-full border border-[var(--color-border)] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30">
               {['Active', 'Inactive', 'Overdue'].map(s => <option key={s}>{s}</option>)}
             </select>
           </div>
           <div className="flex justify-end gap-3 pt-2">
-            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-            <button onClick={handleSave} className="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
+            <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
+            <button onClick={handleSave} className="px-4 py-2 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">Save</button>
           </div>
         </div>
       </Modal>
     </div>
   )
 }
+
+
 

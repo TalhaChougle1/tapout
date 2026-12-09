@@ -88,7 +88,7 @@ export default function SalesTab() {
     <div>
       <div className="flex justify-end mb-4">
         <button onClick={openNew}
-          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 active:scale-95 transition-all">
+          className="flex items-center gap-2 px-4 py-2.5 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)] active:scale-95 transition-all">
           <Plus size={16} /> New Sale
         </button>
       </div>
@@ -107,9 +107,9 @@ export default function SalesTab() {
             key: '_actions', header: '', sortable: false,
             render: r => (
               <div className="flex items-center gap-1">
-                <button onClick={() => setViewSale(r as Sale)}  className="p-1.5 text-gray-400 hover:text-blue-600  rounded-lg" title="View"><Eye    size={14} /></button>
-                <button onClick={() => openEdit(r as Sale)}     className="p-1.5 text-gray-400 hover:text-blue-600  rounded-lg" title="Edit"><Pencil size={14} /></button>
-                <button onClick={() => handleDelete(r as Sale)} className="p-1.5 text-gray-400 hover:text-red-500  rounded-lg" title="Delete"><Trash2 size={14} /></button>
+                <button onClick={() => setViewSale(r as Sale)}  className="p-1.5 text-[var(--color-muted)] hover:text-blue-600  rounded-lg" title="View"><Eye    size={14} /></button>
+                <button onClick={() => openEdit(r as Sale)}     className="p-1.5 text-[var(--color-muted)] hover:text-blue-600  rounded-lg" title="Edit"><Pencil size={14} /></button>
+                <button onClick={() => handleDelete(r as Sale)} className="p-1.5 text-[var(--color-muted)] hover:text-red-500  rounded-lg" title="Delete"><Trash2 size={14} /></button>
               </div>
             ),
           },
@@ -120,9 +120,9 @@ export default function SalesTab() {
       <Modal open={newOpen} onClose={() => setNewOpen(false)} title={editSale ? 'Edit Sale' : 'New Sale'} size="lg">
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Customer</label>
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Customer</label>
             <select value={customerId} onChange={e => setCustomerId(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+              className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30">
               <option value="">Select {config.customerLabel}…</option>
               {bizCustomers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
@@ -138,13 +138,13 @@ export default function SalesTab() {
               <div key={i} className="flex gap-2 mb-2 items-center">
                 <input placeholder="Description" value={item.desc}
                   onChange={e => setItems(it => it.map((x, j) => j === i ? { ...x, desc: e.target.value } : x))}
-                  className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                  className="flex-1 min-w-0 border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
                 <input placeholder="Qty" type="number" value={item.qty}
                   onChange={e => setItems(it => it.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))}
-                  className="w-14 border border-gray-200 rounded-xl px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                  className="w-14 border border-[var(--color-border)] rounded-xl px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
                 <input placeholder="Rate" type="number" value={item.rate}
                   onChange={e => setItems(it => it.map((x, j) => j === i ? { ...x, rate: e.target.value } : x))}
-                  className="w-20 border border-gray-200 rounded-xl px-2 py-2 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                  className="w-20 border border-[var(--color-border)] rounded-xl px-2 py-2 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
                 {items.length > 1 && (
                   <button onClick={() => setItems(it => it.filter((_, j) => j !== i))}
                     className="text-red-400 hover:text-red-600 p-1 flex-shrink-0 text-lg leading-none">×</button>
@@ -156,12 +156,12 @@ export default function SalesTab() {
           <div className="flex items-center gap-3">
             <label className="text-xs font-medium text-gray-600">GST %</label>
             <select value={gstRate} onChange={e => setGstRate(Number(e.target.value))}
-              className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none">
+              className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none">
               {[0, 5, 12, 18, 28].map(r => <option key={r} value={r}>{r}%</option>)}
             </select>
           </div>
 
-          <div className="bg-gray-50 rounded-xl p-3 text-sm space-y-1">
+          <div className="bg-[var(--color-page-bg)] rounded-xl p-3 text-sm space-y-1">
             <div className="flex justify-between"><span className="text-gray-500">Subtotal</span><span className="tabnum">{inr(subtotal)}</span></div>
             <div className="flex justify-between"><span className="text-gray-500">GST ({gstRate}%)</span><span className="tabnum">{inr(gstAmount)}</span></div>
             <div className="flex justify-between font-bold border-t pt-1 mt-1"><span>Total</span><span className="tabnum">{inr(total)}</span></div>
@@ -169,9 +169,9 @@ export default function SalesTab() {
 
           <div className="flex gap-3 pt-1">
             <button onClick={() => setNewOpen(false)}
-              className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
+              className="flex-1 py-2.5 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
             <button onClick={handleSave}
-              className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">
+              className="flex-1 py-2.5 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">
               {editSale ? 'Save Changes' : 'Create Sale'}
             </button>
           </div>
@@ -185,7 +185,7 @@ export default function SalesTab() {
             <div className="flex items-center justify-between border-b pb-4 mb-4">
               <div className="bg-black rounded-lg p-2"><Logo size="print" /></div>
               <div className="text-right">
-                <div className="text-xs text-gray-400 uppercase">Invoice</div>
+                <div className="text-xs text-[var(--color-muted)] uppercase">Invoice</div>
                 <div className="text-base font-bold" style={{ fontFamily: 'var(--font-heading)' }}>{viewSale.invoiceNo}</div>
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function SalesTab() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm mb-4 min-w-[320px]">
-                <thead><tr className="border-b text-gray-500 text-xs">
+                <thead><tr className="border-b text-[var(--color-muted)] text-xs">
                   <th className="text-left pb-2">Description</th>
                   <th className="text-right pb-2">Qty</th>
                   <th className="text-right pb-2">Rate</th>
@@ -223,7 +223,7 @@ export default function SalesTab() {
             <div className="mt-4 flex items-center justify-between">
               <StatusChip status={viewSale.status} />
               <button onClick={() => toast('Print — Demo only', 'info')}
-                className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
+                className="flex items-center gap-2 text-sm text-[var(--color-muted)] hover:text-gray-700">
                 <Printer size={15} /> Print
               </button>
             </div>
@@ -233,3 +233,5 @@ export default function SalesTab() {
     </div>
   )
 }
+
+

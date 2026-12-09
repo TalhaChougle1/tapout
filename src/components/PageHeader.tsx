@@ -22,7 +22,7 @@ export default function PageHeader({ title, action }: PageHeaderProps) {
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
             {title}
           </h1>
-          <div className="flex items-center gap-1 mt-0.5 text-xs text-gray-400">
+          <div className="flex items-center gap-1 mt-0.5 text-xs text-[var(--color-muted)]">
             {business ? (
               <>
                 <span>{business.name}</span>
@@ -48,3 +48,4 @@ export default function PageHeader({ title, action }: PageHeaderProps) {
     </div>
   )
 }
+

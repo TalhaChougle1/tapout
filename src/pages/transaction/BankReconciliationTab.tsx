@@ -35,17 +35,17 @@ export default function BankReconciliationTab() {
       <div className="mb-4 flex items-center gap-3 flex-wrap">
         <label className="text-sm font-medium text-gray-600">Bank Account</label>
         <select value={selectedBankId} onChange={e => setSelectedBankId(e.target.value)}
-          className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200">
+          className="border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30">
           {bankAccounts.map(b => <option key={b.id} value={b.id}>{b.bankName} •••{b.accountNo.slice(-4)}</option>)}
         </select>
       </div>
 
       {/* KPI summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Credits</div><div className="text-lg font-bold tabnum text-emerald-600">{inr(totalCredit)}</div></div>
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Debits</div><div className="text-lg font-bold tabnum text-red-600">{inr(totalDebit)}</div></div>
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Reconciled</div><div className="text-lg font-bold tabnum text-blue-600">{reconciledCount}</div></div>
-        <div className="bg-white rounded-xl p-4 card-shadow"><div className="text-xs text-gray-400">Unreconciled</div><div className="text-lg font-bold tabnum text-orange-500">{unreconciledCount}</div></div>
+        <div className="card p-4 "><div className="text-xs text-gray-400">Credits</div><div className="text-lg font-bold tabnum text-emerald-600">{inr(totalCredit)}</div></div>
+        <div className="card p-4 "><div className="text-xs text-gray-400">Debits</div><div className="text-lg font-bold tabnum text-red-600">{inr(totalDebit)}</div></div>
+        <div className="card p-4 "><div className="text-xs text-gray-400">Reconciled</div><div className="text-lg font-bold tabnum text-blue-600">{reconciledCount}</div></div>
+        <div className="card p-4 "><div className="text-xs text-gray-400">Unreconciled</div><div className="text-lg font-bold tabnum text-orange-500">{unreconciledCount}</div></div>
       </div>
 
       {difference !== 0 && (
@@ -57,12 +57,12 @@ export default function BankReconciliationTab() {
       {/* Mobile cards */}
       <div className="md:hidden flex flex-col gap-2">
         {stmts.length === 0 ? (
-          <div className="text-center text-gray-400 text-sm py-8">No entries for this account.</div>
+          <div className="text-center text-[var(--color-muted)] text-sm py-8">No entries for this account.</div>
         ) : stmts.map(stmt => (
-          <div key={stmt.id} className={`bg-white rounded-xl border px-4 py-3 card-shadow ${!stmt.matched ? 'border-amber-200' : 'border-gray-100'}`}>
+          <div key={stmt.id} className={`card border px-4 py-3  ${!stmt.matched ? 'border-amber-200' : 'border-[var(--color-border)]'}`}>
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
-                <div className="font-semibold text-gray-800 text-sm">{stmt.description}</div>
+                <div className="font-semibold text-[var(--color-text)] text-sm">{stmt.description}</div>
                 <div className="text-xs text-gray-400">{fmtDate(stmt.date)}</div>
               </div>
               <div className="flex flex-col items-end gap-1">
@@ -81,7 +81,7 @@ export default function BankReconciliationTab() {
                 </div>
               ) : (
                 <button onClick={() => { unmatchBankStatement(stmt.id); toast('Unmatched', 'info') }}
-                  className="text-xs text-gray-400 hover:text-red-500 underline">Unmatch</button>
+                  className="text-xs text-[var(--color-muted)] hover:text-red-500 underline">Unmatch</button>
               )}
             </div>
           </div>
@@ -89,17 +89,17 @@ export default function BankReconciliationTab() {
       </div>
 
       {/* Desktop table — overflow-x-auto correctly wraps the table */}
-      <div className="hidden md:block bg-white rounded-2xl card-shadow">
+      <div className="hidden md:block card ">
         <div className="overflow-x-auto rounded-2xl">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b">
-                <th className="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">Date</th>
+              <tr className="bg-[var(--color-page-bg)] border-b">
+                <th className="px-4 py-3 text-left font-semibold text-[var(--color-text-2)] whitespace-nowrap">Date</th>
                 <th className="px-4 py-3 text-left font-semibold text-gray-600">Description</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">Type</th>
-                <th className="px-4 py-3 text-right font-semibold text-gray-600 whitespace-nowrap">Amount</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">Status</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap">Actions</th>
+                <th className="px-4 py-3 text-left font-semibold text-[var(--color-text-2)] whitespace-nowrap">Type</th>
+                <th className="px-4 py-3 text-right font-semibold text-[var(--color-text-2)] whitespace-nowrap">Amount</th>
+                <th className="px-4 py-3 text-left font-semibold text-[var(--color-text-2)] whitespace-nowrap">Status</th>
+                <th className="px-4 py-3 text-left font-semibold text-[var(--color-text-2)] whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -120,7 +120,7 @@ export default function BankReconciliationTab() {
                         <button onClick={() => { markReconciled(stmt.id); toast('Reconciled') }} className="text-xs font-semibold text-emerald-600 hover:underline">Reconcile</button>
                       </div>
                     ) : (
-                      <button onClick={() => { unmatchBankStatement(stmt.id); toast('Unmatched', 'info') }} className="text-xs text-gray-400 hover:text-red-500">Unmatch</button>
+                      <button onClick={() => { unmatchBankStatement(stmt.id); toast('Unmatched', 'info') }} className="text-xs text-[var(--color-muted)] hover:text-red-500">Unmatch</button>
                     )}
                   </td>
                 </tr>
@@ -132,3 +132,5 @@ export default function BankReconciliationTab() {
     </div>
   )
 }
+
+

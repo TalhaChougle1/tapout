@@ -48,7 +48,7 @@ export default function VendorsTab() {
   return (
     <div>
       <div className="flex justify-end mb-4">
-        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+        <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)] transition-colors">
           <Plus size={16} /> Add Vendor
         </button>
       </div>
@@ -61,13 +61,13 @@ export default function VendorsTab() {
           { key: 'gstin',               header: 'GSTIN', hideOnMobile: true },
           { key: 'contact',             header: 'Contact' },
           { key: 'paymentTerms',        header: 'Terms', render: r => <span>{(r as Vendor).paymentTerms} days</span> },
-          { key: 'outstandingBalance',  header: 'Outstanding', render: r => <span className={`tabnum font-semibold ${(r as Vendor).outstandingBalance > 0 ? 'text-red-600' : 'text-gray-500'}`}>{inr((r as Vendor).outstandingBalance)}</span> },
+          { key: 'outstandingBalance',  header: 'Outstanding', render: r => <span className={`tabnum font-semibold ${(r as Vendor).outstandingBalance > 0 ? 'text-red-600' : 'text-[var(--color-muted)]'}`}>{inr((r as Vendor).outstandingBalance)}</span> },
           {
             key: '_actions', header: '', sortable: false, render: r => (
               <div className="flex gap-1">
-                <button onClick={() => navigate(`/account-master/vendors/${(r as Vendor).id}`)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg" title="Detail"><ExternalLink size={14} /></button>
-                <button onClick={() => openEdit(r as Vendor)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg" title="Edit"><Pencil size={14} /></button>
-                <button onClick={() => { deleteVendor((r as Vendor).id); toast('Deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg" title="Delete"><Trash2 size={14} /></button>
+                <button onClick={() => navigate(`/account-master/vendors/${(r as Vendor).id}`)} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded-lg" title="Detail"><ExternalLink size={14} /></button>
+                <button onClick={() => openEdit(r as Vendor)} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded-lg" title="Edit"><Pencil size={14} /></button>
+                <button onClick={() => { deleteVendor((r as Vendor).id); toast('Deleted', 'info') }} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded-lg" title="Delete"><Trash2 size={14} /></button>
               </div>
             )
           },
@@ -89,27 +89,29 @@ export default function VendorsTab() {
             { label: 'Outstanding Balance (₹)', k: 'outstandingBalance' as const },
           ].map(({ label, k }) => (
             <div key={k}>
-              <label className="text-xs font-medium text-gray-600 block mb-1">{label}</label>
-              <input value={form[k]} onChange={f(k)} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+              <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">{label}</label>
+              <input value={form[k]} onChange={f(k)} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
             </div>
           ))}
           <div className="sm:col-span-2">
-            <label className="text-xs font-medium text-gray-600 block mb-1">Address</label>
-            <input value={form.address} onChange={f('address')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Address</label>
+            <input value={form.address} onChange={f('address')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Category</label>
-            <select value={form.category} onChange={f('category')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Category</label>
+            <select value={form.category} onChange={f('category')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none">
               {config.vendorCategories.map(c => <option key={c}>{c}</option>)}
             </select>
           </div>
         </div>
         <div className="flex gap-3 mt-5">
-          <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSave} className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
+          <button onClick={() => setModalOpen(false)} className="flex-1 py-2.5 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-gray-50">Cancel</button>
+          <button onClick={handleSave} className="flex-1 py-2.5 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">Save</button>
         </div>
       </Modal>
     </div>
   )
 }
+
+
 

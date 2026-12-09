@@ -4,9 +4,9 @@ import { useAppStore, useFilteredData } from '@/store/appStore'
 import { useToast } from '@/components/Toast'
 import DataTable from '@/components/Table'
 import Modal from '@/components/Modal'
-import PageHeader from '@/components/PageHeader'
+import TopBar from '@/components/TopBar'
 import StatusChip from '@/components/StatusChip'
-import KpiCard from '@/components/KpiCard'
+import KpiCard from '@/components/ui/KpiCard'
 import { inr, fmtDate, fmtMonth } from '@/utils/format'
 import type { Employee, Payroll } from '@/types'
 import { Plus, Pencil, Trash2, Play, Printer } from 'lucide-react'
@@ -72,11 +72,9 @@ export default function SalaryPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Salary"
-        action={
+      <TopBar title="Salary" action={
           <button onClick={() => { setEditingEmp(null); setEmpForm(emptyEmp()); setEmpModal(true) }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700">
+            className="flex items-center gap-2 px-4 py-2 bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">
             <Plus size={16} /> Add Employee
           </button>
         }
@@ -85,15 +83,15 @@ export default function SalaryPage() {
       {/* Controls */}
       <div className="flex items-center gap-4 mb-5 flex-wrap">
         <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-600">Month</label>
+          <label className="text-sm font-medium text-[var(--color-text-2)]">Month</label>
           <input type="month" value={month} onChange={e => setMonth(e.target.value)}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+            className="border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
         </div>
         <button
           onClick={handleProcess}
           disabled={processing || pendingCount === 0}
           className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            pendingCount > 0 ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+            pendingCount > 0 ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-gray-100 text-[var(--color-muted)] cursor-not-allowed'
           }`}
         >
           {processing ? (
@@ -114,8 +112,8 @@ export default function SalaryPage() {
 
       {/* Branch chart */}
       {branchData.length > 0 && (
-        <div className="bg-white rounded-2xl p-5 card-shadow mb-5">
-          <h3 className="text-sm font-bold text-gray-700 mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Branch-wise Payroll</h3>
+        <div className="card p-5  mb-5">
+          <h3 className="text-sm font-bold text-[var(--color-text)] mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Branch-wise Payroll</h3>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={branchData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="#F0F4FF" />
@@ -130,7 +128,7 @@ export default function SalaryPage() {
 
       {/* Payroll table for selected month */}
       <div className="mb-6">
-        <h3 className="text-sm font-bold text-gray-700 mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Payroll — {fmtMonth(month)}</h3>
+        <h3 className="text-sm font-bold text-[var(--color-text)] mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Payroll — {fmtMonth(month)}</h3>
         <DataTable
           data={monthPayroll as unknown[]}
           csvFilename={`payroll-${month}.csv`}
@@ -147,8 +145,8 @@ export default function SalaryPage() {
             { key: '_actions',  header: '', sortable: false,
               render: r => (
                 <div className="flex gap-1">
-                  <button onClick={() => setPayslipModal(r as Payroll)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg" title="Payslip"><Printer size={13} /></button>
-                  <button onClick={() => { deletePayrollRow((r as Payroll).id); toast('Record deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg" title="Delete"><Trash2 size={13} /></button>
+                  <button onClick={() => setPayslipModal(r as Payroll)} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded-lg" title="Payslip"><Printer size={13} /></button>
+                  <button onClick={() => { deletePayrollRow((r as Payroll).id); toast('Record deleted', 'info') }} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded-lg" title="Delete"><Trash2 size={13} /></button>
                 </div>
               ),
             },
@@ -158,7 +156,7 @@ export default function SalaryPage() {
 
       {/* Employee table */}
       <div>
-        <h3 className="text-sm font-bold text-gray-700 mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Employee Master</h3>
+        <h3 className="text-sm font-bold text-[var(--color-text)] mb-3" style={{ fontFamily: 'var(--font-heading)' }}>Employee Master</h3>
         <DataTable
           data={employees as unknown[]}
           csvFilename="employees.csv"
@@ -169,8 +167,8 @@ export default function SalaryPage() {
             { key: 'netPay', header: 'Net Pay', render: r => <span className="tabnum font-bold">{inr((r as Employee).netPay)}</span> },
             { key: '_actions', header: '', sortable: false, render: r => (
               <div className="flex gap-1">
-                <button onClick={() => { setEditingEmp(r as Employee); setEmpForm({ name: (r as Employee).name, role: (r as Employee).role, basic: String((r as Employee).basic), hra: String((r as Employee).hra), otherAllowances: String((r as Employee).otherAllowances), pf: String((r as Employee).pf), esi: String((r as Employee).esi), tds: String((r as Employee).tds), incentive: String((r as Employee).incentive) }); setEmpModal(true) }} className="p-1.5 text-gray-400 hover:text-blue-600 rounded"><Pencil size={14} /></button>
-                <button onClick={() => { deleteEmployee((r as Employee).id); toast('Deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded"><Trash2 size={14} /></button>
+                <button onClick={() => { setEditingEmp(r as Employee); setEmpForm({ name: (r as Employee).name, role: (r as Employee).role, basic: String((r as Employee).basic), hra: String((r as Employee).hra), otherAllowances: String((r as Employee).otherAllowances), pf: String((r as Employee).pf), esi: String((r as Employee).esi), tds: String((r as Employee).tds), incentive: String((r as Employee).incentive) }); setEmpModal(true) }} className="p-1.5 text-[var(--color-muted)] hover:text-blue-600 rounded"><Pencil size={14} /></button>
+                <button onClick={() => { deleteEmployee((r as Employee).id); toast('Deleted', 'info') }} className="p-1.5 text-[var(--color-muted)] hover:text-red-500 rounded"><Trash2 size={14} /></button>
               </div>
             )},
           ]}
@@ -181,26 +179,26 @@ export default function SalaryPage() {
       <Modal open={empModal} onClose={() => setEmpModal(false)} title={editingEmp ? 'Edit Employee' : 'Add Employee'} size="lg">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="sm:col-span-2">
-            <label className="text-xs font-medium text-gray-600 block mb-1">Name</label>
-            <input value={empForm.name} onChange={ef('name')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Name</label>
+            <input value={empForm.name} onChange={ef('name')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Role</label>
-            <select value={empForm.role} onChange={ef('role')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+            <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">Role</label>
+            <select value={empForm.role} onChange={ef('role')} className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm focus:outline-none">
               {config.employeeRoles.map(r => <option key={r}>{r}</option>)}
             </select>
           </div>
           {[{ k:'basic', l:'Basic' }, { k:'hra', l:'HRA' }, { k:'otherAllowances', l:'Other Allow.' }, { k:'incentive', l:'Incentive' }, { k:'pf', l:'PF Deduction' }, { k:'esi', l:'ESI Deduction' }, { k:'tds', l:'TDS Deduction' }].map(({ k, l }) => (
             <div key={k}>
-              <label className="text-xs font-medium text-gray-600 block mb-1">{l} (₹)</label>
+              <label className="text-xs font-medium text-[var(--color-text-2)] block mb-1">{l} (₹)</label>
               <input type="number" value={(empForm as Record<string,string>)[k]} onChange={ef(k)}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" />
+                className="w-full border border-[var(--color-border)] rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/30" />
             </div>
           ))}
         </div>
         <div className="flex gap-3 mt-5">
-          <button onClick={() => setEmpModal(false)} className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSaveEmp} className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
+          <button onClick={() => setEmpModal(false)} className="flex-1 py-2.5 text-sm text-[var(--color-text-2)] border border-[var(--color-border)] rounded-xl hover:bg-[var(--color-page-bg)]">Cancel</button>
+          <button onClick={handleSaveEmp} className="flex-1 py-2.5 text-sm font-semibold bg-[var(--color-brand)] text-white hover:bg-[var(--color-brand-dark)]">Save</button>
         </div>
       </Modal>
 
@@ -211,17 +209,17 @@ export default function SalaryPage() {
             <div className="flex items-center justify-between border-b pb-4 mb-4">
               <div className="bg-black rounded-lg p-2"><Logo size="print" /></div>
               <div className="text-right">
-                <div className="text-xs text-gray-400 uppercase">Payslip</div>
-                <div className="text-sm font-bold text-gray-800">{fmtMonth(payslipModal.month)}</div>
+                <div className="text-xs text-[var(--color-muted)] uppercase">Payslip</div>
+                <div className="text-sm font-bold text-[var(--color-text)]">{fmtMonth(payslipModal.month)}</div>
               </div>
             </div>
             <div className="text-sm mb-4">
-              <div className="font-bold text-gray-800 text-base">{payslipModal.employeeName}</div>
-              <div className="text-gray-400 text-xs">{payslipModal.branchId.split('-').slice(1).join(' ')}</div>
+              <div className="font-bold text-[var(--color-text)] text-base">{payslipModal.employeeName}</div>
+              <div className="text-[var(--color-muted)] text-xs">{payslipModal.branchId.split('-').slice(1).join(' ')}</div>
             </div>
             <div className="grid grid-cols-2 gap-1 text-sm mb-4">
               {[['Basic', payslipModal.basic], ['HRA', payslipModal.hra], ['Other Allowances', payslipModal.otherAllowances], ['Incentive', payslipModal.incentive]].map(([k, v]) => (
-                <div key={String(k)} className="flex justify-between py-1 border-b border-gray-50"><span className="text-gray-500">{k}</span><span className="tabnum">{inr(Number(v))}</span></div>
+                <div key={String(k)} className="flex justify-between py-1 border-b border-gray-50"><span className="text-[var(--color-muted)]">{k}</span><span className="tabnum">{inr(Number(v))}</span></div>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-1 text-sm mb-4">
@@ -234,7 +232,7 @@ export default function SalaryPage() {
             </div>
             <div className="mt-4 flex justify-between items-center">
               <StatusChip status={payslipModal.status} />
-              <button onClick={() => toast('Print — Demo only', 'info')} className="flex items-center gap-1 text-sm text-gray-400 hover:text-gray-700"><Printer size={14} /> Print</button>
+              <button onClick={() => toast('Print — Demo only', 'info')} className="flex items-center gap-1 text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]"><Printer size={14} /> Print</button>
             </div>
           </div>
         )}
@@ -242,5 +240,8 @@ export default function SalaryPage() {
     </div>
   )
 }
+
+
+
 
 
