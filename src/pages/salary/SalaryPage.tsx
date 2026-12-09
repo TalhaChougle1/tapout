@@ -19,7 +19,7 @@ function uid() { return Math.random().toString(36).slice(2, 8) }
 
 export default function SalaryPage() {
   const { employees, payroll } = useFilteredData()
-  const { addEmployee, updateEmployee, deleteEmployee, processPayroll, selectedBusinessId, selectedBranchId } = useAppStore()
+  const { addEmployee, updateEmployee, deleteEmployee, processPayroll, updatePayrollRow, deletePayrollRow, selectedBusinessId, selectedBranchId } = useAppStore()
   const { toast } = useToast()
   const bizId = selectedBusinessId === 'all' ? 'tapout' : selectedBusinessId
   const config = getConfig(bizId)
@@ -136,17 +136,22 @@ export default function SalaryPage() {
           csvFilename={`payroll-${month}.csv`}
           emptyMessage="No payroll records for this month in the current view."
           columns={[
-            { key: 'employeeName', header: 'Employee' },
-            { key: 'basic', header: 'Basic', render: r => <span className="tabnum">{inr((r as Payroll).basic)}</span> },
-            { key: 'hra', header: 'HRA', render: r => <span className="tabnum">{inr((r as Payroll).hra)}</span> },
-            { key: 'incentive', header: 'Incentive', render: r => <span className="tabnum">{inr((r as Payroll).incentive)}</span> },
-            { key: 'pf', header: 'PF', render: r => <span className="tabnum text-red-500">-{inr((r as Payroll).pf)}</span> },
-            { key: 'tds', header: 'TDS', render: r => <span className="tabnum text-red-500">-{inr((r as Payroll).tds)}</span> },
-            { key: 'netPay', header: 'Net Pay', render: r => <span className="tabnum font-bold">{inr((r as Payroll).netPay)}</span> },
-            { key: 'status', header: 'Status', render: r => <StatusChip status={(r as Payroll).status} /> },
-            { key: '_actions', header: '', sortable: false, render: r => (
-              <button onClick={() => setPayslipModal(r as Payroll)} className="text-xs text-blue-600 hover:underline flex items-center gap-1"><Printer size={13} /> Payslip</button>
-            )},
+            { key: 'employeeName', header: 'Employee', primary: true },
+            { key: 'basic',     header: 'Basic',     render: r => <span className="tabnum">{inr((r as Payroll).basic)}</span> },
+            { key: 'hra',       header: 'HRA',       render: r => <span className="tabnum">{inr((r as Payroll).hra)}</span>,       hideOnMobile: true },
+            { key: 'incentive', header: 'Incentive', render: r => <span className="tabnum">{inr((r as Payroll).incentive)}</span>, hideOnMobile: true },
+            { key: 'pf',        header: 'PF',        render: r => <span className="tabnum text-red-500">-{inr((r as Payroll).pf)}</span>,  hideOnMobile: true },
+            { key: 'tds',       header: 'TDS',       render: r => <span className="tabnum text-red-500">-{inr((r as Payroll).tds)}</span>, hideOnMobile: true },
+            { key: 'netPay',    header: 'Net Pay',   render: r => <span className="tabnum font-bold">{inr((r as Payroll).netPay)}</span> },
+            { key: 'status',    header: 'Status',    render: r => <StatusChip status={(r as Payroll).status} /> },
+            { key: '_actions',  header: '', sortable: false,
+              render: r => (
+                <div className="flex gap-1">
+                  <button onClick={() => setPayslipModal(r as Payroll)} className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg" title="Payslip"><Printer size={13} /></button>
+                  <button onClick={() => { deletePayrollRow((r as Payroll).id); toast('Record deleted', 'info') }} className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg" title="Delete"><Trash2 size={13} /></button>
+                </div>
+              ),
+            },
           ]}
         />
       </div>
@@ -174,16 +179,28 @@ export default function SalaryPage() {
 
       {/* Employee Modal */}
       <Modal open={empModal} onClose={() => setEmpModal(false)} title={editingEmp ? 'Edit Employee' : 'Add Employee'} size="lg">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2"><label className="text-xs font-medium text-gray-600 block mb-1">Name</label><input value={empForm.name} onChange={ef('name')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" /></div>
-          <div><label className="text-xs font-medium text-gray-600 block mb-1">Role</label><select value={empForm.role} onChange={ef('role')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm">{config.employeeRoles.map(r => <option key={r}>{r}</option>)}</select></div>
-          {[{ k:'basic', l:'Basic' }, { k:'hra', l:'HRA' }, { k:'otherAllowances', l:'Other Allowances' }, { k:'incentive', l:'Incentive' }, { k:'pf', l:'PF Deduction' }, { k:'esi', l:'ESI Deduction' }, { k:'tds', l:'TDS Deduction' }].map(({ k, l }) => (
-            <div key={k}><label className="text-xs font-medium text-gray-600 block mb-1">{l} (₹)</label><input type="number" value={(empForm as Record<string,string>)[k]} onChange={ef(k)} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" /></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="sm:col-span-2">
+            <label className="text-xs font-medium text-gray-600 block mb-1">Name</label>
+            <input value={empForm.name} onChange={ef('name')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-gray-600 block mb-1">Role</label>
+            <select value={empForm.role} onChange={ef('role')} className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+              {config.employeeRoles.map(r => <option key={r}>{r}</option>)}
+            </select>
+          </div>
+          {[{ k:'basic', l:'Basic' }, { k:'hra', l:'HRA' }, { k:'otherAllowances', l:'Other Allow.' }, { k:'incentive', l:'Incentive' }, { k:'pf', l:'PF Deduction' }, { k:'esi', l:'ESI Deduction' }, { k:'tds', l:'TDS Deduction' }].map(({ k, l }) => (
+            <div key={k}>
+              <label className="text-xs font-medium text-gray-600 block mb-1">{l} (₹)</label>
+              <input type="number" value={(empForm as Record<string,string>)[k]} onChange={ef(k)}
+                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm tabnum focus:outline-none focus:ring-2 focus:ring-blue-200" />
+            </div>
           ))}
         </div>
-        <div className="flex justify-end gap-3 mt-5">
-          <button onClick={() => setEmpModal(false)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
-          <button onClick={handleSaveEmp} className="px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
+        <div className="flex gap-3 mt-5">
+          <button onClick={() => setEmpModal(false)} className="flex-1 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50">Cancel</button>
+          <button onClick={handleSaveEmp} className="flex-1 py-2.5 text-sm font-semibold bg-blue-600 text-white rounded-xl hover:bg-blue-700">Save</button>
         </div>
       </Modal>
 

@@ -8,6 +8,10 @@ export interface Column<T> {
   render?: (row: T) => ReactNode
   sortable?: boolean
   csvValue?: (row: T) => string
+  /** Mark a column as the "primary" label shown in the mobile card header */
+  primary?: boolean
+  /** Hide this column in the mobile card view (useful for action columns — they're always shown) */
+  hideOnMobile?: boolean
 }
 
 interface TableProps<T> {
@@ -17,6 +21,11 @@ interface TableProps<T> {
   csvFilename?: string
   emptyMessage?: string
   searchKeys?: string[]
+}
+
+function cellValue<T>(row: T, col: Column<T>): ReactNode {
+  if (col.render) return col.render(row)
+  return String(((row as unknown) as Record<string, unknown>)[col.key] ?? '')
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,17 +75,24 @@ export default function DataTable<T = any>({
     const rows = sorted.map(row => {
       const obj: Record<string, string> = {}
       columns.forEach(c => {
-        obj[c.header] = c.csvValue ? c.csvValue(row) : String(((row as unknown) as Record<string, unknown>)[c.key] ?? '')
+        const v = c.csvValue ? c.csvValue(row) : String(((row as unknown) as Record<string, unknown>)[c.key] ?? '')
+        obj[c.header] = v
       })
       return obj
     })
     exportCsv(csvFilename, rows)
   }
 
+  // Split columns for mobile card view
+  const primaryCol = columns.find(c => c.primary) ?? columns[0]
+  const actionCol = columns.find(c => c.key === '_actions')
+  const dataColsMobile = columns.filter(c => c.key !== '_actions' && !c.primary && !c.hideOnMobile)
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-48">
+      {/* Toolbar */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative flex-1 min-w-0">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
@@ -88,27 +104,28 @@ export default function DataTable<T = any>({
         {csvFilename && (
           <button
             onClick={handleExport}
-            className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors whitespace-nowrap"
           >
-            <Download size={14} /> Export CSV
+            <Download size={14} /> CSV
           </button>
         )}
-        <span className="text-xs text-gray-400 ml-auto">{sorted.length} record{sorted.length !== 1 ? 's' : ''}</span>
+        <span className="text-xs text-gray-400 whitespace-nowrap">{sorted.length} row{sorted.length !== 1 ? 's' : ''}</span>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-100">
+      {/* ── Desktop table (md+) ── */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-100">
         <table className="min-w-full text-sm">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-100">
               {columns.map(col => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap select-none ${col.sortable !== false ? 'cursor-pointer hover:text-gray-900' : ''}`}
-                  onClick={() => col.sortable !== false && toggleSort(col.key)}
+                  className={`px-4 py-3 text-left font-semibold text-gray-600 whitespace-nowrap select-none ${col.sortable !== false && col.key !== '_actions' ? 'cursor-pointer hover:text-gray-900' : ''}`}
+                  onClick={() => col.sortable !== false && col.key !== '_actions' && toggleSort(col.key)}
                 >
                   <span className="inline-flex items-center gap-1">
                     {col.header}
-                    {col.sortable !== false && sortKey === col.key && (
+                    {col.sortable !== false && col.key !== '_actions' && sortKey === col.key && (
                       sortDir === 'asc' ? <ChevronUp size={13} /> : <ChevronDown size={13} />
                     )}
                   </span>
@@ -128,7 +145,7 @@ export default function DataTable<T = any>({
                 <tr key={i} className="border-b border-gray-50 hover:bg-blue-50/30 transition-colors">
                   {columns.map(col => (
                     <td key={col.key} className="px-4 py-3 text-gray-700">
-                      {col.render ? col.render(row) : String(((row as unknown) as Record<string, unknown>)[col.key] ?? '')}
+                      {cellValue(row, col)}
                     </td>
                   ))}
                 </tr>
@@ -138,6 +155,37 @@ export default function DataTable<T = any>({
         </table>
       </div>
 
+      {/* ── Mobile card list (< md) ── */}
+      <div className="md:hidden flex flex-col gap-2">
+        {pageData.length === 0 ? (
+          <div className="text-center text-gray-400 text-sm py-8">{emptyMessage}</div>
+        ) : (
+          pageData.map((row, i) => (
+            <div key={i} className="bg-white rounded-xl border border-gray-100 px-4 py-3 shadow-sm">
+              {/* Primary label row */}
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="font-semibold text-gray-800 text-sm leading-snug">
+                  {cellValue(row, primaryCol)}
+                </div>
+                {actionCol && (
+                  <div className="flex-shrink-0">{cellValue(row, actionCol)}</div>
+                )}
+              </div>
+              {/* Rest of fields as label/value pairs */}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                {dataColsMobile.map(col => (
+                  <div key={col.key} className="min-w-0">
+                    <div className="text-xs text-gray-400 leading-tight">{col.header}</div>
+                    <div className="text-xs text-gray-700 leading-tight truncate">{cellValue(row, col)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
           <span className="text-gray-400">Page {page} of {totalPages}</span>
@@ -145,12 +193,12 @@ export default function DataTable<T = any>({
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 min-h-[36px]"
             >Prev</button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 min-h-[36px]"
             >Next</button>
           </div>
         </div>

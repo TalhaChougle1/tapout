@@ -41,10 +41,16 @@ interface AppState {
   updateSale: (s: Sale) => void
   deleteSale: (id: string) => void
   addReceipt: (r: Receipt) => void
+  updateReceipt: (r: Receipt) => void
+  deleteReceipt: (id: string) => void
   addInflow: (i: Inflow) => void
+  updateInflow: (i: Inflow) => void
+  deleteInflow: (id: string) => void
   addOutflow: (o: Outflow) => void
   updateOutflow: (o: Outflow) => void
   deleteOutflow: (id: string) => void
+  updatePayrollRow: (p: import('@/types').Payroll) => void
+  deletePayrollRow: (id: string) => void
   addLedgerAccount: (la: LedgerAccount) => void
   updateLedgerAccount: (la: LedgerAccount) => void
   deleteLedgerAccount: (id: string) => void
@@ -119,7 +125,12 @@ export const useAppStore = create<AppState>()(
           return { receipts: [...st.receipts, r], sales }
         }),
 
+      updateReceipt: (r) => set((st) => ({ receipts: st.receipts.map(x => x.id === r.id ? r : x) })),
+      deleteReceipt: (id) => set((st) => ({ receipts: st.receipts.filter(x => x.id !== id) })),
+
       addInflow: (i) => set((st) => ({ inflows: [...st.inflows, i] })),
+      updateInflow: (i) => set((st) => ({ inflows: st.inflows.map(x => x.id === i.id ? i : x) })),
+      deleteInflow: (id) => set((st) => ({ inflows: st.inflows.filter(x => x.id !== id) })),
       addOutflow: (o) => set((st) => ({ outflows: [...st.outflows, o] })),
       updateOutflow: (o) => set((st) => ({ outflows: st.outflows.map(x => x.id === o.id ? o : x) })),
       deleteOutflow: (id) => set((st) => ({ outflows: st.outflows.filter(x => x.id !== id) })),
@@ -154,7 +165,6 @@ export const useAppStore = create<AppState>()(
             if (p.status === 'Paid') return p
             return { ...p, status: 'Paid' as const, paidDate: today }
           })
-          // Create outflow entries for the payment
           const paid = updated.filter(p =>
             p.month === month && p.status === 'Paid' &&
             !st.payroll.find(op => op.id === p.id && op.status === 'Paid')
@@ -171,6 +181,9 @@ export const useAppStore = create<AppState>()(
           }))
           return { payroll: updated, outflows: [...st.outflows, ...newOutflows] }
         }),
+
+      updatePayrollRow: (p) => set((st) => ({ payroll: st.payroll.map(x => x.id === p.id ? p : x) })),
+      deletePayrollRow: (id) => set((st) => ({ payroll: st.payroll.filter(x => x.id !== id) })),
 
       addPettyCash: (pc) => set((st) => ({ pettyCash: [...st.pettyCash, pc] })),
       updatePettyCash: (pc) => set((st) => ({ pettyCash: st.pettyCash.map(x => x.id === pc.id ? pc : x) })),
